@@ -19,6 +19,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - name: Run ETL
         run: uv run etl.py --output output/us_eco_l3.gpkg
+      - name: Check output (85 rows, one per geoconnex_pid, valid MultiPolygon, EPSG:4326)
+        run: uv run etl.py --check-only output/us_eco_l3.gpkg
       - uses: actions/upload-artifact@v4
         with:
           name: us_eco_l3_gpkg
@@ -29,4 +31,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
-        run: gh release create "$TAG" output/us_eco_l3.gpkg --title "$TAG" --generate-notes
+        run: |
+          # Never overwrite an existing release (e.g. v.0.0.1 is pinned downstream).
+          if gh release view "$TAG" >/dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "::error::Tag or release $TAG already exists; choose a new tag (e.g. v0.0.2)."
+            exit 1
+          fi
+          gh release create "$TAG" output/us_eco_l3.gpkg --target "$GITHUB_SHA" --title "$TAG" --generate-notes

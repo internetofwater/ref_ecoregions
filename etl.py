@@ -30,7 +30,7 @@ SOURCE_URL = (
 )
 ID_FIELD = "US_L3CODE"
 PID_FIELD = "geoconnex_pid"
-PID_PREFIX = "https://geoconnex.us/ecoregions/level_3/"
+PID_PREFIX = "https://geoconnex.us/ref/ecoregions/level_3/"
 LAYER = "us_eco_l3"
 SOURCE_EPSG = 5070  # NAD83 / Conus Albers: dissolve and measure here
 OUTPUT_EPSG = 4326  # WGS 84 lon/lat (GeoPackage stores x=lon, y=lat, as OGC:CRS84)

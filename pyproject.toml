@@ -1,0 +1,8 @@
+[project]
+name = "ref-ecoregions"
+version = "0.1.0"
+description = "ETL for EPA Level III ecoregions with Geoconnex persistent identifiers"
+requires-python = ">=3.11"
+dependencies = [
+    "geopandas>=1.0",
+]

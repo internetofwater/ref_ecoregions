@@ -1,0 +1,32 @@
+name: Ecoregions ETL
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (e.g. v1.0.0). Leave blank to only upload a workflow artifact.
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  etl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Run ETL
+        run: uv run etl.py --output output/us_eco_l3.gpkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: us_eco_l3_gpkg
+          path: output/us_eco_l3.gpkg
+          if-no-files-found: error
+      - name: Publish release
+        if: inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release create "$TAG" output/us_eco_l3.gpkg --title "$TAG" --generate-notes
